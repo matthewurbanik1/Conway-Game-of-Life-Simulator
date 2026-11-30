@@ -53,9 +53,9 @@ class Board:
                 return True
 
     def next_board_state(self):
-        new_state = [[False for _ in range(self.height)] for _ in range(self.width)]
+        new_state = [[False for _ in range(self.width)] for _ in range(self.height)]
         for r in range(self.height):
-            for c in range(self.height):
+            for c in range(self.width):
                 new_state[r][c] = self.cell_state(r,c)
 
         self.board = new_state
