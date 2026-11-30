@@ -1,8 +1,8 @@
 import random
 
 class Board:
-    def __init__(self, length=3, width=3):
-        self.reset(length,width)
+    def __init__(self, height=3, width=3):
+        self.reset(height,width)
         self.birth_nums = [3]
         self.survive_nums = [2,3]
 
@@ -23,7 +23,7 @@ class Board:
             print(*("■" if cell else " " for cell in row), sep = " ")
 
     def random_board(self):
-        self.reset(board.height, board.width)
+        self.reset(self.height, self.width)
         for r in range(self.height):
             for c in range(self.width):
                 alive_or_dead = random.randint(0,1)
