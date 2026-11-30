@@ -11,15 +11,23 @@ class MainWindow(QMainWindow):
 
         layout = QHBoxLayout()
 
+        height_layout = QHBoxLayout()
+        height_layout.setSpacing(0)
         self.height_box = QSpinBox()
-        self.width_box = QSpinBox()
-
         self.height_box.setMinimum(3)
+        height_layout.addWidget(QLabel("Height:"))
+        height_layout.addWidget(self.height_box)
+    
+
+        width_layout = QHBoxLayout()
+        width_layout.setSpacing(0)
+        self.width_box = QSpinBox()
         self.width_box.setMinimum(3)
+        width_layout.addWidget(QLabel("Width:"))
+        width_layout.addWidget(self.width_box)
 
-        layout.addWidget(self.height_box)
-        layout.addWidget(self.width_box)
-
+        layout.addLayout(height_layout)
+        layout.addLayout(width_layout)
         button = QPushButton("Create board")
         layout.addWidget(button)
 
