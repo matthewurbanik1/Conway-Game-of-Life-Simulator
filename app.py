@@ -1,9 +1,35 @@
 import sys
 import board
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QFont
+from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtGui import QPainter, QColor
 from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 
+class BoardWidget(QWidget):
+    cell_size = 24
+    gap = 3
+
+    def __init__(self, game_board):
+        super().__init__()
+        self.game_board = game_board
+
+    def sizeHint(self):
+        rows = len(self.game_board.board)
+        cols = len(self.game_board.board[0]) if rows else 0
+
+        width = cols * (self.cell_size + self.gap) - self.gap
+        height = rows * (self.cell_size + self.gap) - self.gap
+        return QSize(width, height)
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setPen(Qt.PenStyle.NoPen)
+
+        for r, row in enumerate(self.game_board.board):
+            for c, cell in enumerate(row):
+                painter.setBrush(QColor("#dddddd") if cell else QColor("#4E4E4E"))
+                x = c * (self.cell_size + self.gap)
+                y = r * (self.cell_size + self.gap)
+                painter.drawRect(x, y, self.cell_size, self.cell_size)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -38,13 +64,11 @@ class MainWindow(QMainWindow):
         control_layout.addWidget(create_button)
         control_layout.addWidget(run_button)
 
-        self.board_widget = QLabel()
-        self.board_widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.board_widget.setTextFormat(Qt.TextFormat.PlainText) 
-        self.board_widget.setFont(QFont("Monospace"))
-
         layout.addLayout(control_layout)
-        layout.addWidget(self.board_widget)
+
+        self.game_board = board.Board()
+        self.board_widget = BoardWidget(self.game_board)
+        layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
 
         widget = QWidget()
 
@@ -52,22 +76,18 @@ class MainWindow(QMainWindow):
         
         self.setCentralWidget(widget)
 
-        self.game_board = board.Board()
-
         create_button.clicked.connect(self.create_button_was_clicked)
         run_button.clicked.connect(self.run_button_was_clicked)
 
     def create_button_was_clicked(self):
+        self.game_board.reset(self.height_box.value(), self.width_box.value())
         self.game_board.random_board()
-        self.game_board.next_board_state()
-        self.board_widget.setText(str(self.game_board))
+        self.board_widget.updateGeometry()
+        self.board_widget.update()
 
     def run_button_was_clicked(self):
         self.game_board.next_board_state()
-        if self.game_board.is_empty():
-            self.board_widget.setText("All cells dead, terminating run")
-        else:
-            self.board_widget.setText(str(self.game_board))
+        self.board_widget.update()
 
 app = QApplication(sys.argv)
 window = MainWindow()
