@@ -24,10 +24,6 @@ class Board:
                     return False
         return True
 
-    def print_board(self):
-        for row in self.board:
-            print(*("■" if cell else " " for cell in row), sep = " ")
-
     def random_board(self):
         self.reset(self.height, self.width)
         for r in range(self.height):

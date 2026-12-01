@@ -1,6 +1,7 @@
 import sys
 import board
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QFont
 from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 
 
@@ -31,11 +32,16 @@ class MainWindow(QMainWindow):
 
         control_layout.addLayout(height_layout)
         control_layout.addLayout(width_layout)
-        create_button= QPushButton("Create board")
+
+        create_button = QPushButton("Create board")
+        run_button = QPushButton("Run board")
         control_layout.addWidget(create_button)
+        control_layout.addWidget(run_button)
 
         self.board_widget = QLabel()
         self.board_widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.board_widget.setTextFormat(Qt.TextFormat.PlainText) 
+        self.board_widget.setFont(QFont("Monospace"))
 
         layout.addLayout(control_layout)
         layout.addWidget(self.board_widget)
@@ -46,13 +52,22 @@ class MainWindow(QMainWindow):
         
         self.setCentralWidget(widget)
 
+        self.game_board = board.Board()
+
         create_button.clicked.connect(self.create_button_was_clicked)
+        run_button.clicked.connect(self.run_button_was_clicked)
 
     def create_button_was_clicked(self):
-        game_board = board.Board(self.height_box.value(),self.width_box.value())
-        game_board.random_board()
-        game_board.next_board_state()
-        self.board_widget.setText(str(game_board))
+        self.game_board.random_board()
+        self.game_board.next_board_state()
+        self.board_widget.setText(str(self.game_board))
+
+    def run_button_was_clicked(self):
+        self.game_board.next_board_state()
+        if self.game_board.is_empty():
+            self.board_widget.setText("All cells dead, terminating run")
+        else:
+            self.board_widget.setText(str(self.game_board))
 
 app = QApplication(sys.argv)
 window = MainWindow()
