@@ -70,7 +70,7 @@ class Board:
         for _ in range(runs):
             print("Next:")
             self.next_board_state()
-            self.print_board()
+            print(str(self))
             if self.is_empty():
                 print("Empty board, terminating run")
                 break
