@@ -1,6 +1,7 @@
 import sys
 import board
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QLabel, QPushButton, QStackedLayout
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 
 
 class MainWindow(QMainWindow):
@@ -9,7 +10,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Game of Life")
         self.setMinimumSize(500,400)
 
-        layout = QHBoxLayout()
+        layout = QVBoxLayout()
+
+        control_layout = QHBoxLayout()
 
         height_layout = QHBoxLayout()
         height_layout.setSpacing(0)
@@ -26,10 +29,16 @@ class MainWindow(QMainWindow):
         width_layout.addWidget(QLabel("Width:"))
         width_layout.addWidget(self.width_box)
 
-        layout.addLayout(height_layout)
-        layout.addLayout(width_layout)
-        button = QPushButton("Create board")
-        layout.addWidget(button)
+        control_layout.addLayout(height_layout)
+        control_layout.addLayout(width_layout)
+        create_button= QPushButton("Create board")
+        control_layout.addWidget(create_button)
+
+        self.board_widget = QLabel()
+        self.board_widget.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        layout.addLayout(control_layout)
+        layout.addWidget(self.board_widget)
 
         widget = QWidget()
 
@@ -37,12 +46,13 @@ class MainWindow(QMainWindow):
         
         self.setCentralWidget(widget)
 
-        button.clicked.connect(self.the_button_was_clicked)
+        create_button.clicked.connect(self.create_button_was_clicked)
 
-    def the_button_was_clicked(self):
+    def create_button_was_clicked(self):
         game_board = board.Board(self.height_box.value(),self.width_box.value())
         game_board.random_board()
-        game_board.run()
+        game_board.next_board_state()
+        self.board_widget.setText(str(game_board))
 
 app = QApplication(sys.argv)
 window = MainWindow()

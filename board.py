@@ -6,6 +6,12 @@ class Board:
         self.birth_nums = [3]
         self.survive_nums = [2,3]
 
+    def __str__(self):
+        return "\n".join(
+            " ".join("■" if cell else " " for cell in row)
+            for row in self.board
+        )
+
     def reset(self,height,width):
         self.height = height
         self.width = width
