@@ -88,6 +88,9 @@ class MainWindow(QMainWindow):
         run_button.clicked.connect(self.run_button_was_clicked)
 
     def create_button_was_clicked(self):
+        if self.timer.isActive():
+            self.timer.stop()
+            
         self.game_board.reset(self.height_box.value(), self.width_box.value())
         self.game_board.random_board()
         self.board_widget.updateGeometry()
