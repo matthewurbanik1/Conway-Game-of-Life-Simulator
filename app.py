@@ -45,6 +45,7 @@ class MainWindow(QMainWindow):
         height_layout.setSpacing(0)
         self.height_box = QSpinBox()
         self.height_box.setMinimum(3)
+        self.height_box.setMaximum(30)
         height_layout.addWidget(QLabel("Height:"))
         height_layout.addWidget(self.height_box)
     
@@ -53,6 +54,7 @@ class MainWindow(QMainWindow):
         width_layout.setSpacing(0)
         self.width_box = QSpinBox()
         self.width_box.setMinimum(3)
+        self.width_box.setMaximum(50)
         width_layout.addWidget(QLabel("Width:"))
         width_layout.addWidget(self.width_box)
 
