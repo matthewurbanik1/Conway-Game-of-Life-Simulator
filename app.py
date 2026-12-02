@@ -111,6 +111,7 @@ class MainWindow(QMainWindow):
 
     def advance_board(self):
         if self.game_board.is_empty():
+            self.run_button.setText("Run")
             self.timer.stop()
             return
 
