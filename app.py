@@ -63,10 +63,10 @@ class MainWindow(QMainWindow):
 
         create_button = QPushButton("Create")
         step_button = QPushButton("Step")
-        run_button = QPushButton("Run")
+        self.run_button = QPushButton("Run")
         control_layout.addWidget(create_button)
         control_layout.addWidget(step_button)
-        control_layout.addWidget(run_button)
+        control_layout.addWidget(self.run_button)
 
         layout.addLayout(control_layout)
 
@@ -85,12 +85,13 @@ class MainWindow(QMainWindow):
 
         create_button.clicked.connect(self.create_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
-        run_button.clicked.connect(self.run_button_was_clicked)
+        self.run_button.clicked.connect(self.run_button_was_clicked)
 
     def create_button_was_clicked(self):
         if self.timer.isActive():
+            self.run_button.setText("Run")
             self.timer.stop()
-            
+
         self.game_board.reset(self.height_box.value(), self.width_box.value())
         self.game_board.random_board()
         self.board_widget.updateGeometry()
@@ -102,7 +103,11 @@ class MainWindow(QMainWindow):
 
     def run_button_was_clicked(self):
         if not self.timer.isActive():
+            self.run_button.setText("Stop")
             self.timer.start(500)
+        else:
+            self.run_button.setText("Run")
+            self.timer.stop()
 
     def advance_board(self):
         if self.game_board.is_empty():
