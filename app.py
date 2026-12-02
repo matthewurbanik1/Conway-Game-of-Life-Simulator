@@ -123,6 +123,9 @@ class MainWindow(QMainWindow):
             return
 
         self.step_button_was_clicked()
+
+    def mousePressEvent(self, event):
+        pass
     
 app = QApplication(sys.argv)
 window = MainWindow()
