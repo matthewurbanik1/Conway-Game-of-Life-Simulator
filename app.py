@@ -1,6 +1,6 @@
 import sys
 import board
-from PyQt6.QtCore import Qt, QSize
+from PyQt6.QtCore import Qt, QSize, QTimer
 from PyQt6.QtGui import QPainter, QColor
 from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
 
@@ -62,8 +62,10 @@ class MainWindow(QMainWindow):
         control_layout.addLayout(width_layout)
 
         create_button = QPushButton("Create")
-        run_button = QPushButton("Step")
+        step_button = QPushButton("Step")
+        run_button = QPushButton("Run")
         control_layout.addWidget(create_button)
+        control_layout.addWidget(step_button)
         control_layout.addWidget(run_button)
 
         layout.addLayout(control_layout)
@@ -78,8 +80,12 @@ class MainWindow(QMainWindow):
         
         self.setCentralWidget(widget)
 
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.advance_board)
+
         create_button.clicked.connect(self.create_button_was_clicked)
-        run_button.clicked.connect(self.step_button_was_clicked)
+        step_button.clicked.connect(self.step_button_was_clicked)
+        run_button.clicked.connect(self.run_button_was_clicked)
 
     def create_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
@@ -91,6 +97,17 @@ class MainWindow(QMainWindow):
         self.game_board.next_board_state()
         self.board_widget.update()
 
+    def run_button_was_clicked(self):
+        if not self.timer.isActive():
+            self.timer.start(500)
+
+    def advance_board(self):
+        if self.game_board.is_empty():
+            self.timer.stop()
+            return
+
+        self.step_button_was_clicked()
+    
 app = QApplication(sys.argv)
 window = MainWindow()
 window.show()
