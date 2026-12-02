@@ -65,6 +65,7 @@ class MainWindow(QMainWindow):
         random_button = QPushButton("Random board")
         step_button = QPushButton("Step")
         self.run_button = QPushButton("Run")
+        self.run_button.setCheckable(True)
         control_layout.addWidget(empty_button)
         control_layout.addWidget(random_button)
         control_layout.addWidget(step_button)
@@ -88,7 +89,7 @@ class MainWindow(QMainWindow):
         empty_button.clicked.connect(self.empty_button_was_clicked)
         random_button.clicked.connect(self.random_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
-        self.run_button.clicked.connect(self.run_button_was_clicked)
+        self.run_button.clicked.connect(self.run_button_was_toggled)
 
     def empty_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
@@ -97,6 +98,7 @@ class MainWindow(QMainWindow):
     def random_button_was_clicked(self):
         if self.timer.isActive():
             self.run_button.setText("Run")
+            self.run_button.setChecked(False)
             self.timer.stop()
 
         self.game_board.reset(self.height_box.value(), self.width_box.value())
@@ -108,17 +110,20 @@ class MainWindow(QMainWindow):
         self.game_board.next_board_state()
         self.board_widget.update()
 
-    def run_button_was_clicked(self):
+    def run_button_was_toggled(self):
         if not self.timer.isActive():
             self.run_button.setText("Stop")
+            self.run_button.setChecked(True)
             self.timer.start(500)
         else:
             self.run_button.setText("Run")
+            self.run_button.setChecked(False)
             self.timer.stop()
 
     def advance_board(self):
         if self.game_board.is_empty():
             self.run_button.setText("Run")
+            self.run_button.setChecked(False)
             self.timer.stop()
             return
 
