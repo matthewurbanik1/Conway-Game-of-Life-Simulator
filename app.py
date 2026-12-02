@@ -61,10 +61,10 @@ class MainWindow(QMainWindow):
         control_layout.addLayout(height_layout)
         control_layout.addLayout(width_layout)
 
-        create_button = QPushButton("Create")
+        random_button = QPushButton("Random")
         step_button = QPushButton("Step")
         self.run_button = QPushButton("Run")
-        control_layout.addWidget(create_button)
+        control_layout.addWidget(random_button)
         control_layout.addWidget(step_button)
         control_layout.addWidget(self.run_button)
 
@@ -83,11 +83,11 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.advance_board)
 
-        create_button.clicked.connect(self.create_button_was_clicked)
+        random_button.clicked.connect(self.random_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
         self.run_button.clicked.connect(self.run_button_was_clicked)
 
-    def create_button_was_clicked(self):
+    def random_button_was_clicked(self):
         if self.timer.isActive():
             self.run_button.setText("Run")
             self.timer.stop()
