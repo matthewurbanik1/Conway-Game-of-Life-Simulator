@@ -61,8 +61,8 @@ class MainWindow(QMainWindow):
         control_layout.addLayout(height_layout)
         control_layout.addLayout(width_layout)
 
-        create_button = QPushButton("Create board")
-        run_button = QPushButton("Run board")
+        create_button = QPushButton("Create")
+        run_button = QPushButton("Step")
         control_layout.addWidget(create_button)
         control_layout.addWidget(run_button)
 
@@ -79,7 +79,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(widget)
 
         create_button.clicked.connect(self.create_button_was_clicked)
-        run_button.clicked.connect(self.run_button_was_clicked)
+        run_button.clicked.connect(self.step_button_was_clicked)
 
     def create_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
@@ -87,7 +87,7 @@ class MainWindow(QMainWindow):
         self.board_widget.updateGeometry()
         self.board_widget.update()
 
-    def run_button_was_clicked(self):
+    def step_button_was_clicked(self):
         self.game_board.next_board_state()
         self.board_widget.update()
 
