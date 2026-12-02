@@ -61,9 +61,11 @@ class MainWindow(QMainWindow):
         control_layout.addLayout(height_layout)
         control_layout.addLayout(width_layout)
 
-        random_button = QPushButton("Random")
+        empty_button = QPushButton("Empty board")
+        random_button = QPushButton("Random board")
         step_button = QPushButton("Step")
         self.run_button = QPushButton("Run")
+        control_layout.addWidget(empty_button)
         control_layout.addWidget(random_button)
         control_layout.addWidget(step_button)
         control_layout.addWidget(self.run_button)
@@ -83,9 +85,14 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.advance_board)
 
+        empty_button.clicked.connect(self.empty_button_was_clicked)
         random_button.clicked.connect(self.random_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
         self.run_button.clicked.connect(self.run_button_was_clicked)
+
+    def empty_button_was_clicked(self):
+        self.game_board.reset(self.height_box.value(), self.width_box.value())
+        self.board_widget.update()
 
     def random_button_was_clicked(self):
         if self.timer.isActive():
