@@ -91,7 +91,6 @@ class MainWindow(QMainWindow):
         self.height_box.setMaximum(30)
         height_layout.addWidget(QLabel("Height:"))
         height_layout.addWidget(self.height_box)
-    
 
         width_layout = QHBoxLayout()
         width_layout.setSpacing(0)
