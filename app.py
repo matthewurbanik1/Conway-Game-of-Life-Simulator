@@ -11,6 +11,8 @@ class BoardWidget(QWidget):
     def __init__(self, game_board):
         super().__init__()
         self.game_board = game_board
+        self._draw_value = True
+        self.setMouseTracking(True)
 
     def sizeHint(self):
         rows = len(self.game_board.board)
@@ -31,11 +33,52 @@ class BoardWidget(QWidget):
                 y = r * (self.cell_size + self.gap)
                 painter.drawRect(x, y, self.cell_size, self.cell_size)
 
+    def _set_cell(self, row, col):
+        self.game_board.board[row][col] = self._draw_value
+        self.update()
+
+    def _cell_at(self, pos):
+        if pos.x() < 0 or pos.y() < 0:
+            return None, None
+        
+        stride = self.cell_size + self.gap
+
+        col, x_in_cell = divmod(pos.x(), stride)
+        row, y_in_cell = divmod(pos.y(), stride)
+
+        if x_in_cell >= self.cell_size or y_in_cell >= self.cell_size:
+            return None, None
+
+        if row >= self.game_board.height or col >= self.game_board.width:
+            return None, None
+
+        return row, col
+    
+    def mousePressEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+
+        pos = event.position().toPoint()
+        row, col = self._cell_at(pos)
+        if row is not None:
+            self._draw_value = not self.game_board.board[row][col]
+            self._set_cell(row, col)
+
+    def mouseMoveEvent(self, event):
+        if event.buttons() != Qt.MouseButton.LeftButton:
+            return
+        
+        pos = event.position().toPoint()
+        row, col = self._cell_at(pos)
+        if row is not None:
+            self._set_cell(row, col)
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Game of Life")
         self.setMinimumSize(500,400)
+        self.setMouseTracking(True)
 
         layout = QVBoxLayout()
 
@@ -93,6 +136,7 @@ class MainWindow(QMainWindow):
 
     def empty_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
+        self.board_widget.updateGeometry()
         self.board_widget.update()
 
     def random_button_was_clicked(self):
@@ -104,7 +148,7 @@ class MainWindow(QMainWindow):
         self.board_widget.updateGeometry()
         self.board_widget.update()
 
-    def step_button_was_clicked(self):
+    def step_button_was_clicked(self): 
         self.game_board.next_board_state()
         self.board_widget.update()
 
@@ -116,7 +160,7 @@ class MainWindow(QMainWindow):
         else:
             self.run_button.setText("Run")
             self.timer.stop()
-
+ 
     def advance_board(self):
         if self.game_board.is_empty():
             self.run_button_was_toggled(False)
