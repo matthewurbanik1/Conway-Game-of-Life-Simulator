@@ -1,8 +1,8 @@
 import sys
 import board
 from PyQt6.QtCore import Qt, QSize, QTimer
-from PyQt6.QtGui import QPainter, QColor
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
+from PyQt6.QtGui import *
+from PyQt6.QtWidgets import *
 
 class BoardWidget(QWidget):
     cell_size = 24
@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(500,400)
         self.setMouseTracking(True)
 
-        layout = QVBoxLayout()
+        board_settings_layout = QVBoxLayout()
 
         control_layout = QHBoxLayout()
 
@@ -113,25 +113,48 @@ class MainWindow(QMainWindow):
         control_layout.addWidget(step_button)
         control_layout.addWidget(self.run_button)
 
-        layout.addLayout(control_layout)
+        board_settings_layout.addLayout(control_layout)
 
         self.game_board = board.Board()
         self.board_widget = BoardWidget(self.game_board)
-        layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        board_settings_layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
 
-        widget = QWidget()
-
-        widget.setLayout(layout)
+        self.board_settings_widget = QWidget()
+        self.board_settings_widget.setLayout(board_settings_layout)
         
-        self.setCentralWidget(widget)
+        self.setCentralWidget(self.board_settings_widget)
 
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.advance_board)
+        rules_settings_layout = QVBoxLayout()
+
+        nums_display_layout = QHBoxLayout()
+        birth_nums = "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
+        survive_nums = "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
+        birth_display = QLabel("Birth numbers: " + birth_nums)
+        survive_display = QLabel("Survival numbers: " + survive_nums)
+        nums_display_layout.addWidget(birth_display)
+        nums_display_layout.addWidget(survive_display)
+        rules_settings_layout.addLayout(nums_display_layout)
+
+        self.rules_settings_widget = QWidget()
+        self.rules_settings_widget.setLayout(rules_settings_layout)
+
+        toolbar = QToolBar()
+        self.addToolBar(toolbar)
+
+        board_settings_button = QAction("Board", self)
+        board_settings_button.triggered.connect(self.board_settings_button_was_clicked)
+        toolbar.addAction(board_settings_button)
+        rules_settings_button = QAction("Rules", self)
+        rules_settings_button.triggered.connect(self.rules_settings_button_was_clicked)
+        toolbar.addAction(rules_settings_button)
 
         empty_button.clicked.connect(self.empty_button_was_clicked)
         random_button.clicked.connect(self.random_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
         self.run_button.clicked.connect(self.run_button_was_toggled)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.advance_board)
 
     def empty_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
@@ -166,6 +189,12 @@ class MainWindow(QMainWindow):
             return
 
         self.step_button_was_clicked()
+
+    def board_settings_button_was_clicked(self):
+        self.setCentralWidget(self.board_settings_widget)
+
+    def rules_settings_button_was_clicked(self):
+        self.setCentralWidget(self.rules_settings_widget)
     
 app = QApplication(sys.argv)
 window = MainWindow()
