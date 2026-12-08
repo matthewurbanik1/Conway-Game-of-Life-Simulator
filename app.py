@@ -84,6 +84,7 @@ class MainWindow(QMainWindow):
 
         control_layout = QHBoxLayout()
 
+        """Height control"""
         height_layout = QHBoxLayout()
         height_layout.setSpacing(0)
         self.height_box = QSpinBox()
@@ -92,6 +93,7 @@ class MainWindow(QMainWindow):
         height_layout.addWidget(QLabel("Height:"))
         height_layout.addWidget(self.height_box)
 
+        """Width control"""
         width_layout = QHBoxLayout()
         width_layout.setSpacing(0)
         self.width_box = QSpinBox()
@@ -103,6 +105,7 @@ class MainWindow(QMainWindow):
         control_layout.addLayout(height_layout)
         control_layout.addLayout(width_layout)
 
+        """Board controls layout"""
         empty_button = QPushButton("Empty board")
         random_button = QPushButton("Random board")
         step_button = QPushButton("Step")
@@ -115,6 +118,7 @@ class MainWindow(QMainWindow):
 
         board_settings_layout.addLayout(control_layout)
 
+        """Game board widget"""
         self.game_board = board.Board()
         self.board_widget = BoardWidget(self.game_board)
         board_settings_layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
@@ -124,6 +128,7 @@ class MainWindow(QMainWindow):
 
         rules_settings_layout = QVBoxLayout()
 
+        """Rules widget"""
         nums_display_layout = QHBoxLayout()
         birth_nums = "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
         survive_nums = "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
@@ -141,6 +146,7 @@ class MainWindow(QMainWindow):
         self.stacked_widget.addWidget(self.rules_settings_widget)
         self.setCentralWidget(self.stacked_widget)
 
+        """Toolbar"""
         toolbar = QToolBar()
         self.addToolBar(toolbar)
 
