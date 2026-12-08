@@ -1,8 +1,8 @@
 import sys
 import board
-from PyQt6.QtCore import Qt, QSize, QTimer
-from PyQt6.QtGui import QPainter, QColor
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QSpinBox, QHBoxLayout, QVBoxLayout, QLabel, QPushButton
+from PyQt6.QtCore import *
+from PyQt6.QtGui import *
+from PyQt6.QtWidgets import *
 
 class BoardWidget(QWidget):
     cell_size = 24
@@ -80,10 +80,11 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(500,400)
         self.setMouseTracking(True)
 
-        layout = QVBoxLayout()
+        board_settings_layout = QVBoxLayout()
 
         control_layout = QHBoxLayout()
 
+        """Height control"""
         height_layout = QHBoxLayout()
         height_layout.setSpacing(0)
         self.height_box = QSpinBox()
@@ -91,8 +92,8 @@ class MainWindow(QMainWindow):
         self.height_box.setMaximum(30)
         height_layout.addWidget(QLabel("Height:"))
         height_layout.addWidget(self.height_box)
-    
 
+        """Width control"""
         width_layout = QHBoxLayout()
         width_layout.setSpacing(0)
         self.width_box = QSpinBox()
@@ -104,6 +105,7 @@ class MainWindow(QMainWindow):
         control_layout.addLayout(height_layout)
         control_layout.addLayout(width_layout)
 
+        """Board controls layout"""
         empty_button = QPushButton("Empty board")
         random_button = QPushButton("Random board")
         step_button = QPushButton("Step")
@@ -114,25 +116,74 @@ class MainWindow(QMainWindow):
         control_layout.addWidget(step_button)
         control_layout.addWidget(self.run_button)
 
-        layout.addLayout(control_layout)
+        board_settings_layout.addLayout(control_layout)
 
+        """Game board widget"""
         self.game_board = board.Board()
         self.board_widget = BoardWidget(self.game_board)
-        layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        board_settings_layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
 
-        widget = QWidget()
+        self.board_settings_widget = QWidget()
+        self.board_settings_widget.setLayout(board_settings_layout)
 
-        widget.setLayout(layout)
+        rules_settings_layout = QVBoxLayout()
+
+        """Rules display layout"""
+        nums_display_layout = QHBoxLayout()
+        birth_nums = "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
+        survive_nums = "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
+        self.birth_display = QLabel("Birth numbers: " + birth_nums)
+        self.survive_display = QLabel("Survival numbers: " + survive_nums)
+        nums_display_layout.addWidget(self.birth_display)
+        nums_display_layout.addWidget(self.survive_display)
+        rules_settings_layout.addLayout(nums_display_layout)
+
+        """Rules edit boxes"""
+        rules_edit_layout = QHBoxLayout()
+        self.edit_birth_box = QLineEdit()
+        self.edit_survive_box = QLineEdit()
+
+        pattern = QRegularExpression(r"(?:[0-8](?:\s*,\s*[0-8])*)?")
+        validator = QRegularExpressionValidator(pattern, self)
+
+        self.edit_birth_box.setInputMask("")
+        self.edit_birth_box.setValidator(validator)
+
+        self.edit_survive_box.setInputMask("")
+        self.edit_survive_box.setValidator(validator)
+
+        rules_edit_layout.addWidget(self.edit_birth_box)
+        rules_edit_layout.addWidget(self.edit_survive_box)
+        rules_settings_layout.addLayout(rules_edit_layout)
         
-        self.setCentralWidget(widget)
+        self.rules_settings_widget = QWidget()
+        self.rules_settings_widget.setLayout(rules_settings_layout)
 
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.advance_board)
+        self.stacked_widget = QStackedWidget()
+        self.stacked_widget.addWidget(self.board_settings_widget)
+        self.stacked_widget.addWidget(self.rules_settings_widget)
+        self.setCentralWidget(self.stacked_widget)
+
+        """Toolbar"""
+        toolbar = QToolBar()
+        self.addToolBar(toolbar)
+
+        board_settings_button = QAction("Board", self)
+        board_settings_button.triggered.connect(self.board_settings_button_was_clicked)
+        toolbar.addAction(board_settings_button)
+        rules_settings_button = QAction("Rules", self)
+        rules_settings_button.triggered.connect(self.rules_settings_button_was_clicked)
+        toolbar.addAction(rules_settings_button)
 
         empty_button.clicked.connect(self.empty_button_was_clicked)
         random_button.clicked.connect(self.random_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
         self.run_button.clicked.connect(self.run_button_was_toggled)
+        self.edit_birth_box.returnPressed.connect(self.birth_numbers_were_updated)
+        self.edit_survive_box.returnPressed.connect(self.survive_numbers_were_updated)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.advance_board)
 
     def empty_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
@@ -167,7 +218,26 @@ class MainWindow(QMainWindow):
             return
 
         self.step_button_was_clicked()
-    
+
+    def board_settings_button_was_clicked(self):
+        self.stacked_widget.setCurrentWidget(self.board_settings_widget)
+
+    def rules_settings_button_was_clicked(self):
+        self.stacked_widget.setCurrentWidget(self.rules_settings_widget)
+
+    def parse_counts(self, text):
+        return {int(value.strip()) for value in text.split(",") if value.strip()}
+
+    def birth_numbers_were_updated(self):
+        self.game_board.birth_nums = self.parse_counts(self.edit_birth_box.text())
+        updated_text = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
+        self.birth_display.setText(updated_text)
+
+    def survive_numbers_were_updated(self):
+        self.game_board.survive_nums = self.parse_counts(self.edit_survive_box.text())
+        updated_text = "Survival numbers: " + "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
+        self.survive_display.setText(updated_text)
+
 app = QApplication(sys.argv)
 window = MainWindow()
 window.show()
