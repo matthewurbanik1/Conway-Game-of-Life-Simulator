@@ -121,8 +121,6 @@ class MainWindow(QMainWindow):
 
         self.board_settings_widget = QWidget()
         self.board_settings_widget.setLayout(board_settings_layout)
-        
-        self.setCentralWidget(self.board_settings_widget)
 
         rules_settings_layout = QVBoxLayout()
 
@@ -137,6 +135,11 @@ class MainWindow(QMainWindow):
 
         self.rules_settings_widget = QWidget()
         self.rules_settings_widget.setLayout(rules_settings_layout)
+
+        self.stacked_widget = QStackedWidget()
+        self.stacked_widget.addWidget(self.board_settings_widget)
+        self.stacked_widget.addWidget(self.rules_settings_widget)
+        self.setCentralWidget(self.stacked_widget)
 
         toolbar = QToolBar()
         self.addToolBar(toolbar)
@@ -191,10 +194,10 @@ class MainWindow(QMainWindow):
         self.step_button_was_clicked()
 
     def board_settings_button_was_clicked(self):
-        self.setCentralWidget(self.board_settings_widget)
+        self.stacked_widget.setCurrentWidget(self.board_settings_widget)
 
     def rules_settings_button_was_clicked(self):
-        self.setCentralWidget(self.rules_settings_widget)
+        self.stacked_widget.setCurrentWidget(self.rules_settings_widget)
     
 app = QApplication(sys.argv)
 window = MainWindow()
