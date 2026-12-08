@@ -3,8 +3,8 @@ import random
 class Board:
     def __init__(self, height=3, width=3):
         self.reset(height,width)
-        self.birth_nums = [3]
-        self.survive_nums = [2,3]
+        self.birth_nums = {3}
+        self.survive_nums = {2,3}
 
     def __str__(self):
         return "\n".join(
@@ -98,4 +98,3 @@ if __name__ == "__main__":
     board = Board()
     while True:
         board.user_menu()
-    
