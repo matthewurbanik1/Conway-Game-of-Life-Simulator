@@ -1,10 +1,24 @@
 import sys
 import board
-from PyQt6.QtCore import *
-from PyQt6.QtGui import *
-from PyQt6.QtWidgets import *
+from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
+from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
+from PyQt6.QtWidgets import (
+    QApplication,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QPushButton,
+    QSpinBox,
+    QStackedWidget,
+    QToolBar,
+    QVBoxLayout,
+    QWidget,
+)
+
 
 class BoardWidget(QWidget):
+    """Widget for displaying the board"""
     cell_size = 24
     gap = 3
 
@@ -121,7 +135,9 @@ class MainWindow(QMainWindow):
         """Game board widget"""
         self.game_board = board.Board()
         self.board_widget = BoardWidget(self.game_board)
-        board_settings_layout.addWidget(self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter)
+        board_settings_layout.addWidget(
+            self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
+            )
 
         self.board_settings_widget = QWidget()
         self.board_settings_widget.setLayout(board_settings_layout)
@@ -137,6 +153,11 @@ class MainWindow(QMainWindow):
         nums_display_layout.addWidget(self.birth_display)
         nums_display_layout.addWidget(self.survive_display)
         rules_settings_layout.addLayout(nums_display_layout)
+
+        explanation_widget = QLabel("Enter a series of number seperated by commas (e.g. 2,3)")
+        rules_settings_layout.addWidget(
+            explanation_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
+            )
 
         """Rules edit boxes"""
         rules_edit_layout = QHBoxLayout()
