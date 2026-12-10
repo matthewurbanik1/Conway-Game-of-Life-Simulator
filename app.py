@@ -192,6 +192,15 @@ class MainWindow(QMainWindow):
         board_settings_button = QAction("Board", self)
         board_settings_button.triggered.connect(self.board_settings_button_was_clicked)
         toolbar.addAction(board_settings_button)
+
+        save_button = QAction("Save", self)
+        save_button.triggered.connect(self.save_button_was_clicked)
+        toolbar.addAction(save_button)
+
+        load_button = QAction("Load", self)
+        load_button.triggered.connect(self.load_button_was_clicked)
+        toolbar.addAction(load_button)
+
         rules_settings_button = QAction("Rules", self)
         rules_settings_button.triggered.connect(self.rules_settings_button_was_clicked)
         toolbar.addAction(rules_settings_button)
@@ -242,6 +251,12 @@ class MainWindow(QMainWindow):
 
     def board_settings_button_was_clicked(self):
         self.stacked_widget.setCurrentWidget(self.board_settings_widget)
+
+    def save_button_was_clicked(self):
+        pass
+
+    def load_button_was_clicked(self):
+        pass
 
     def rules_settings_button_was_clicked(self):
         self.stacked_widget.setCurrentWidget(self.rules_settings_widget)
