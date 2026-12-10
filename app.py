@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 import board
 from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
 from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
@@ -278,8 +279,18 @@ class MainWindow(QMainWindow):
 
         if resp == QDialog.DialogCode.Accepted:
             name = dlg.name_entry.text()
-            
-            with open(name + ".txt", "w") as f:
+
+            dir = Path(__file__).resolve().parent
+
+            with (dir / "boards" / f"{name}.txt").open("w") as f:
+                f.write(f"{self.game_board.height}x{self.game_board.width}\n")
+                f.write("B")
+                for birth_num in self.game_board.birth_nums:
+                    f.write(str(birth_num))
+                f.write("/S")
+                for survive_num in self.game_board.survive_nums:
+                    f.write(str(survive_num))
+                f.write("\n")
                 for row in self.game_board.board:
                     for cell in row:
                         if cell:
