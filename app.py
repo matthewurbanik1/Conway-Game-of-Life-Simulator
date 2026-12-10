@@ -96,10 +96,15 @@ class SaveDialog(QDialog):
         self.setFixedSize(200,70)
 
         dlg_layout = QVBoxLayout()
-        name_entry = QLineEdit()
-        dlg_layout.addWidget(name_entry)
+        self.name_entry = QLineEdit()
+        dlg_layout.addWidget(self.name_entry)
 
         self.setLayout(dlg_layout)
+
+        self.name_entry.returnPressed.connect(self.board_name_was_entered)
+
+    def board_name_was_entered(self):
+        self.accept()
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -269,8 +274,19 @@ class MainWindow(QMainWindow):
     def save_menu_button_was_clicked(self):
         dlg = SaveDialog()
 
-        dlg.exec()
+        resp = dlg.exec()
 
+        if resp == QDialog.DialogCode.Accepted:
+            name = dlg.name_entry.text()
+            
+            with open(name + ".txt", "w") as f:
+                for row in self.game_board.board:
+                    for cell in row:
+                        if cell:
+                            f.write("O")
+                        else:
+                            f.write("X")
+                    f.write("\n")
 
     def load_menu_button_was_clicked(self):
         pass
