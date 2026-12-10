@@ -4,6 +4,7 @@ from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
 from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
     QApplication,
+    QDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -86,6 +87,19 @@ class BoardWidget(QWidget):
         row, col = self._cell_at(pos)
         if row is not None:
             self._set_cell(row, col)
+
+class SaveDialog(QDialog):
+
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Enter board name:")
+        self.setFixedSize(200,70)
+
+        dlg_layout = QVBoxLayout()
+        name_entry = QLineEdit()
+        dlg_layout.addWidget(name_entry)
+
+        self.setLayout(dlg_layout)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -194,11 +208,11 @@ class MainWindow(QMainWindow):
         toolbar.addAction(board_settings_button)
 
         save_button = QAction("Save", self)
-        save_button.triggered.connect(self.save_button_was_clicked)
+        save_button.triggered.connect(self.save_menu_button_was_clicked)
         toolbar.addAction(save_button)
 
         load_button = QAction("Load", self)
-        load_button.triggered.connect(self.load_button_was_clicked)
+        load_button.triggered.connect(self.load_menu_button_was_clicked)
         toolbar.addAction(load_button)
 
         rules_settings_button = QAction("Rules", self)
@@ -252,10 +266,13 @@ class MainWindow(QMainWindow):
     def board_settings_button_was_clicked(self):
         self.stacked_widget.setCurrentWidget(self.board_settings_widget)
 
-    def save_button_was_clicked(self):
-        pass
+    def save_menu_button_was_clicked(self):
+        dlg = SaveDialog()
 
-    def load_button_was_clicked(self):
+        dlg.exec()
+
+
+    def load_menu_button_was_clicked(self):
         pass
 
     def rules_settings_button_was_clicked(self):
