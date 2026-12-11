@@ -1,9 +1,12 @@
 import sys
+from pathlib import Path
 import board
 from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
 from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
     QApplication,
+    QDialog,
+    QMenu,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -87,12 +90,33 @@ class BoardWidget(QWidget):
         if row is not None:
             self._set_cell(row, col)
 
+class SaveDialog(QDialog):
+
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Enter board name:")
+        self.setFixedSize(200,70)
+
+        dlg_layout = QVBoxLayout()
+        self.name_entry = QLineEdit()
+        dlg_layout.addWidget(self.name_entry)
+
+        self.setLayout(dlg_layout)
+
+        self.name_entry.returnPressed.connect(self.board_name_was_entered)
+
+    def board_name_was_entered(self):
+        self.accept()
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Game of Life")
         self.setMinimumSize(500,400)
         self.setMouseTracking(True)
+
+        self.boards_dir = Path(__file__).resolve().parent / "boards"
+        self.boards_dir.mkdir(exist_ok=True)
 
         board_settings_layout = QVBoxLayout()
 
@@ -186,15 +210,23 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.stacked_widget)
 
         """Toolbar"""
-        toolbar = QToolBar()
-        self.addToolBar(toolbar)
+        menu = self.menuBar()
 
         board_settings_button = QAction("Board", self)
         board_settings_button.triggered.connect(self.board_settings_button_was_clicked)
-        toolbar.addAction(board_settings_button)
+        menu.addAction(board_settings_button)
+
+        save_button = QAction("Save", self)
+        save_button.triggered.connect(self.save_menu_button_was_clicked)
+        menu.addAction(save_button)
+
+        load_menu = QMenu("Load", self)
+        menu.addMenu(load_menu)
+        load_menu.aboutToShow.connect(self.load_menu_button_was_clicked)
+
         rules_settings_button = QAction("Rules", self)
         rules_settings_button.triggered.connect(self.rules_settings_button_was_clicked)
-        toolbar.addAction(rules_settings_button)
+        menu.addAction(rules_settings_button)
 
         empty_button.clicked.connect(self.empty_button_was_clicked)
         random_button.clicked.connect(self.random_button_was_clicked)
@@ -242,6 +274,74 @@ class MainWindow(QMainWindow):
 
     def board_settings_button_was_clicked(self):
         self.stacked_widget.setCurrentWidget(self.board_settings_widget)
+
+    def save_menu_button_was_clicked(self):
+        dlg = SaveDialog()
+
+        resp = dlg.exec()
+
+        if resp == QDialog.DialogCode.Accepted:
+            name = dlg.name_entry.text()
+
+            with (self.boards_dir / f"{name}.txt").open("w") as f:
+                f.write(f"{self.game_board.height}x{self.game_board.width}\n")
+
+                f.write("B")
+                for birth_num in self.game_board.birth_nums:
+                    f.write(str(birth_num))
+                f.write("/S")
+                for survive_num in self.game_board.survive_nums:
+                    f.write(str(survive_num))
+                f.write("\n")
+
+                for row in self.game_board.board:
+                    for cell in row:
+                        if cell:
+                            f.write("O")
+                        else:
+                            f.write("X")
+                    f.write("\n")
+
+    def load_menu_button_was_clicked(self):
+        load_menu = self.sender()
+        load_menu.clear()
+
+        for file in self.boards_dir.iterdir():
+            load_menu.addAction(file.name, self.file_was_clicked)
+
+    def file_was_clicked(self):
+        action = self.sender()
+        file_name = action.text()
+
+        with (self.boards_dir / file_name).open("r") as f:
+            content = f.readlines()
+
+            height, width = int(content[0][0]), int(content[0][2])
+            self.game_board.reset(height, width)
+            self.height_box.setValue(height)
+            self.width_box.setValue(width)
+
+            self.game_board.birth_nums = set()
+            for i, char in enumerate(content[1]):
+                if char == "B":
+                    continue
+
+                if char == "/":
+                    break
+
+                self.game_board.birth_nums.add(int(char))
+
+            self.game_board.survive_nums = set()
+            for char in content[1][i+2:-1]:
+                self.game_board.survive_nums.add(int(char))
+
+            saved_board = content[2:]
+            for i in range(len(saved_board)-1):
+                for j in range(len(saved_board[0])-1):
+                    self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
+
+        self.board_widget.updateGeometry()
+        self.board_widget.update()
 
     def rules_settings_button_was_clicked(self):
         self.stacked_widget.setCurrentWidget(self.rules_settings_widget)
