@@ -343,6 +343,12 @@ class MainWindow(QMainWindow):
         self.board_widget.updateGeometry()
         self.board_widget.update()
 
+        updated_births = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
+        self.birth_display.setText(updated_births)
+
+        updated_survivals = "Survival numbers: " + "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
+        self.survive_display.setText(updated_survivals)
+
     def rules_settings_button_was_clicked(self):
         self.stacked_widget.setCurrentWidget(self.rules_settings_widget)
 
