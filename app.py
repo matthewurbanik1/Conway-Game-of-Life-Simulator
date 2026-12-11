@@ -220,10 +220,6 @@ class MainWindow(QMainWindow):
         save_button.triggered.connect(self.save_menu_button_was_clicked)
         menu.addAction(save_button)
 
-        # load_button = QAction("Load", self)
-        # load_button.triggered.connect(self.load_menu_button_was_clicked)
-        # toolbar.addAction(load_button)
-
         load_menu = QMenu("Load", self)
         menu.addMenu(load_menu)
         load_menu.aboutToShow.connect(self.load_menu_button_was_clicked)
@@ -309,7 +305,7 @@ class MainWindow(QMainWindow):
     def load_menu_button_was_clicked(self):
         load_menu = self.sender()
         load_menu.clear()
-        
+
         for file in self.boards_dir.iterdir():
             load_menu.addAction(file.name, self.file_was_clicked)
 
@@ -322,6 +318,8 @@ class MainWindow(QMainWindow):
 
             height, width = int(content[0][0]), int(content[0][2])
             self.game_board.reset(height, width)
+            self.height_box.setValue(height)
+            self.width_box.setValue(width)
 
             self.game_board.birth_nums = set()
             for i, char in enumerate(content[1]):
