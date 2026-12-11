@@ -210,24 +210,27 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.stacked_widget)
 
         """Toolbar"""
-        toolbar = QToolBar()
-        self.addToolBar(toolbar)
+        menu = self.menuBar()
 
         board_settings_button = QAction("Board", self)
         board_settings_button.triggered.connect(self.board_settings_button_was_clicked)
-        toolbar.addAction(board_settings_button)
+        menu.addAction(board_settings_button)
 
         save_button = QAction("Save", self)
         save_button.triggered.connect(self.save_menu_button_was_clicked)
-        toolbar.addAction(save_button)
+        menu.addAction(save_button)
 
-        load_button = QAction("Load", self)
-        load_button.triggered.connect(self.load_menu_button_was_clicked)
-        toolbar.addAction(load_button)
+        # load_button = QAction("Load", self)
+        # load_button.triggered.connect(self.load_menu_button_was_clicked)
+        # toolbar.addAction(load_button)
+
+        load_menu = QMenu("Load", self)
+        menu.addMenu(load_menu)
+        load_menu.aboutToShow.connect(self.load_menu_button_was_clicked)
 
         rules_settings_button = QAction("Rules", self)
         rules_settings_button.triggered.connect(self.rules_settings_button_was_clicked)
-        toolbar.addAction(rules_settings_button)
+        menu.addAction(rules_settings_button)
 
         empty_button.clicked.connect(self.empty_button_was_clicked)
         random_button.clicked.connect(self.random_button_was_clicked)
@@ -304,9 +307,11 @@ class MainWindow(QMainWindow):
                     f.write("\n")
 
     def load_menu_button_was_clicked(self):
-        file_menu = self.menuBar()
+        load_menu = self.sender()
+        load_menu.clear()
+        
         for file in self.boards_dir.iterdir():
-            file_menu.addAction(file.name, self.file_was_clicked)
+            load_menu.addAction(file.name, self.file_was_clicked)
 
     def file_was_clicked(self):
         action = self.sender()
