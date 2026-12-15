@@ -359,6 +359,7 @@ class MainWindow(QMainWindow):
             self.height_box.setValue(prev_height)
             self.width_box.setValue(prev_weight)
 
+        self.run_button_was_toggled(False)
         self.board_widget.updateGeometry()
         self.board_widget.update()
 
