@@ -1,7 +1,7 @@
 import sys
 from copy import deepcopy
 from pathlib import Path
-import board
+from board import Board
 from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
 from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
@@ -158,7 +158,7 @@ class MainWindow(QMainWindow):
         board_settings_layout.addLayout(control_layout)
 
         """Game board widget"""
-        self.game_board = board.Board()
+        self.game_board = Board()
         self.board_widget = BoardWidget(self.game_board)
         board_settings_layout.addWidget(
             self.board_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
