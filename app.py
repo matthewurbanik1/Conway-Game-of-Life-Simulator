@@ -1,4 +1,5 @@
 import sys
+from copy import deepcopy
 from pathlib import Path
 import board
 from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
@@ -312,34 +313,45 @@ class MainWindow(QMainWindow):
         action = self.sender()
         file_name = action.text()
 
-        with (self.boards_dir / file_name).open("r") as f:
-            content = f.readlines()
+        try: 
+            prev_board = deepcopy(self.game_board)
+            prev_height, prev_weight = self.height_box.value(), self.width_box.value()
 
-            dimensions = content[0].split("x")
+            with (self.boards_dir / file_name).open("r") as f:
+                content = f.readlines()
 
-            height, width = int(dimensions[0]), int(dimensions[1])
-            self.game_board.reset(height, width)
-            self.height_box.setValue(height)
-            self.width_box.setValue(width)
+                dimensions = content[0].split("x")
 
-            self.game_board.birth_nums = set()
-            for i, char in enumerate(content[1]):
-                if char == "B":
-                    continue
+                height, width = int(dimensions[0]), int(dimensions[1])
+                self.game_board.reset(height, width)
+                self.height_box.setValue(height)
+                self.width_box.setValue(width)
 
-                if char == "/":
-                    break
+                self.game_board.birth_nums = set()
+                for i, char in enumerate(content[1]):
+                    if char == "B":
+                        continue
 
-                self.game_board.birth_nums.add(int(char))
+                    if char == "/":
+                        break
 
-            self.game_board.survive_nums = set()
-            for char in content[1][i+2:-1]:
-                self.game_board.survive_nums.add(int(char))
+                    self.game_board.birth_nums.add(int(char))
 
-            saved_board = content[2:]
-            for i in range(len(saved_board)-1):
-                for j in range(len(saved_board[0])-1):
-                    self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
+                self.game_board.survive_nums = set()
+                for char in content[1][i+2:-1]:
+                    self.game_board.survive_nums.add(int(char))
+
+                saved_board = content[2:]
+                for i in range(len(saved_board)-1):
+                    for j in range(len(saved_board[0])-1):
+                        self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
+
+        except:
+            print("The selected file could not be read.")
+            self.game_board = prev_board
+            self.board_widget.game_board = self.game_board
+            self.height_box.setValue(prev_height)
+            self.width_box.setValue(prev_weight)
 
         self.board_widget.updateGeometry()
         self.board_widget.update()
