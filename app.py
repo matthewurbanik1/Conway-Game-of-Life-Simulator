@@ -7,6 +7,7 @@ from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
+    QMessageBox,
     QMenu,
     QHBoxLayout,
     QLabel,
@@ -91,7 +92,6 @@ class BoardWidget(QWidget):
             self._set_cell(row, col)
 
 class SaveDialog(QDialog):
-
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Enter board name:")
@@ -107,6 +107,7 @@ class SaveDialog(QDialog):
 
     def board_name_was_entered(self):
         self.accept()
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -347,7 +348,12 @@ class MainWindow(QMainWindow):
                         self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
 
         except:
-            print("The selected file could not be read.")
+            QMessageBox.critical(
+                self,
+                "Error",
+                "The selected file could not be read.",
+                buttons = QMessageBox.StandardButton.Ok
+            )
             self.game_board = prev_board
             self.board_widget.game_board = self.game_board
             self.height_box.setValue(prev_height)
