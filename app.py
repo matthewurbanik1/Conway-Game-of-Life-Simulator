@@ -315,7 +315,9 @@ class MainWindow(QMainWindow):
         with (self.boards_dir / file_name).open("r") as f:
             content = f.readlines()
 
-            height, width = int(content[0][0]), int(content[0][2])
+            dimensions = content[0].split("x")
+
+            height, width = int(dimensions[0]), int(dimensions[1])
             self.game_board.reset(height, width)
             self.height_box.setValue(height)
             self.width_box.setValue(width)
