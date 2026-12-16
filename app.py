@@ -245,6 +245,7 @@ class MainWindow(QMainWindow):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
         self.board_widget.updateGeometry()
         self.board_widget.update()
+        self.setMinimumSize(self.board_widget.sizeHint())
 
     def random_button_was_clicked(self):
         if self.timer.isActive():
@@ -254,6 +255,7 @@ class MainWindow(QMainWindow):
         self.game_board.random_board()
         self.board_widget.updateGeometry()
         self.board_widget.update()
+        self.setMinimumSize(self.board_widget.sizeHint())
 
     def step_button_was_clicked(self): 
         self.game_board.next_board_state()
@@ -363,7 +365,7 @@ class MainWindow(QMainWindow):
                 buttons = QMessageBox.StandardButton.Ok
             )
             self.restore_previous_state(prev_board, prev_height, prev_weight)     
-                     
+
         except ValueError as e:
             QMessageBox.critical(
                 self,
@@ -385,6 +387,7 @@ class MainWindow(QMainWindow):
         self.run_button_was_toggled(False)
         self.board_widget.updateGeometry()
         self.board_widget.update()
+        self.setMinimumSize(self.board_widget.sizeHint())
 
         updated_births = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
         self.birth_display.setText(updated_births)
