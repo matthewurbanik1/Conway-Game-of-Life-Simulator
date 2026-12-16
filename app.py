@@ -328,17 +328,14 @@ class MainWindow(QMainWindow):
                 self.width_box.setValue(width)
 
                 self.game_board.birth_nums = set()
-                for i, char in enumerate(content[1]):
-                    if char == "B":
-                        continue
-
+                for i, char in enumerate(content[1][1:]):
                     if char == "/":
                         break
 
                     self.game_board.birth_nums.add(int(char))
 
                 self.game_board.survive_nums = set()
-                for char in content[1][i+2:-1]:
+                for char in content[1][i+3:-1]:
                     self.game_board.survive_nums.add(int(char))
 
                 saved_board = content[2:]
