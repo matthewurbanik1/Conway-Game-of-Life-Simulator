@@ -344,6 +344,9 @@ class MainWindow(QMainWindow):
                 saved_board = content[2:]
                 if len(saved_board) > height:
                     raise InvalidBoardException(f"More rows ({len(saved_board)}) than expected ({height})")
+
+                if len(saved_board) < height:
+                    raise InvalidBoardException(f"Less rows ({len(saved_board)}) than expected ({height})")
                 
                 for i in range(len(saved_board)):
                     if len(saved_board[i]) - 1 > width:
@@ -355,6 +358,14 @@ class MainWindow(QMainWindow):
                         
                         self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
 
+        except IndexError as e:
+            QMessageBox.critical(
+                self,
+                "Error",
+                f"The selected file could not be read: Empty file",
+                buttons = QMessageBox.StandardButton.Ok
+            )
+            self.restore_previous_state(prev_board, prev_height, prev_weight)              
         except ValueError as e:
             QMessageBox.critical(
                 self,
