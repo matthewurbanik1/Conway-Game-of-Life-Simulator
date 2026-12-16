@@ -321,6 +321,8 @@ class MainWindow(QMainWindow):
                 dimensions = content[0].split("x")
 
                 height, width = int(dimensions[0]), int(dimensions[1])
+                height = max(min(height, 30), 3)
+                width = max(min(width, 50), 3)
                 self.game_board.reset(height, width)
                 self.height_box.setValue(height)
                 self.width_box.setValue(width)
