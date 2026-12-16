@@ -338,10 +338,16 @@ class MainWindow(QMainWindow):
                     self.game_board.survive_nums.add(int(char))
 
                 saved_board = content[2:]
+                if len(saved_board) > height:
+                    raise IndexError("More rows than expected")
+                
                 for i in range(len(saved_board)):
+                    if len(saved_board[i]) - 1 > width:
+                        raise IndexError(f"Row {i} longer than expected")
+                    
                     for j in range(len(saved_board[0])-1):
                         if saved_board[i][j] not in ("X", "O"):
-                            raise ValueError(f"Unexpected character at row {i} and column {j} in saved board")
+                            raise ValueError(f"Unexpected character at row {i} and column {j}")
                         
                         self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
 
