@@ -310,6 +310,12 @@ class MainWindow(QMainWindow):
         for file in self.boards_dir.iterdir():
             load_menu.addAction(file.name, self.file_was_clicked)
 
+    def restore_previous_state(self,prev_board,prev_height,prev_weight):
+        self.game_board = prev_board
+        self.board_widget.game_board = self.game_board
+        self.height_box.setValue(prev_height)
+        self.width_box.setValue(prev_weight)
+
     def file_was_clicked(self):
         action = self.sender()
         file_name = action.text()
@@ -345,19 +351,19 @@ class MainWindow(QMainWindow):
                 saved_board = content[2:]
                 for i in range(len(saved_board)-1):
                     for j in range(len(saved_board[0])-1):
+                        if saved_board[i][j] not in ("X", "O"):
+                            raise ValueError(f"Unexpected character at row {i} and column {j} in saved board")
+                        
                         self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
 
-        except:
+        except Exception as e:
             QMessageBox.critical(
                 self,
                 "Error",
-                "The selected file could not be read.",
+                f"The selected file could not be read: {e}",
                 buttons = QMessageBox.StandardButton.Ok
             )
-            self.game_board = prev_board
-            self.board_widget.game_board = self.game_board
-            self.height_box.setValue(prev_height)
-            self.width_box.setValue(prev_weight)
+            self.restore_previous_state(prev_board, prev_height, prev_weight)
 
         self.run_button_was_toggled(False)
         self.board_widget.updateGeometry()
