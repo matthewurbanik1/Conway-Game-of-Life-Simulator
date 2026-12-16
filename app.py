@@ -287,21 +287,10 @@ class MainWindow(QMainWindow):
             with (self.boards_dir / f"{name}.txt").open("w") as f:
                 f.write(f"{self.game_board.height}x{self.game_board.width}\n")
 
-                f.write("B")
-                for birth_num in self.game_board.birth_nums:
-                    f.write(str(birth_num))
-                f.write("/S")
-                for survive_num in self.game_board.survive_nums:
-                    f.write(str(survive_num))
-                f.write("\n")
+                f.write(f"B{"".join([str(num) for num in self.game_board.birth_nums])}/S{"".join([str(num) for num in self.game_board.survive_nums])}\n")
 
-                for row in self.game_board.board:
-                    for cell in row:
-                        if cell:
-                            f.write("O")
-                        else:
-                            f.write("X")
-                    f.write("\n")
+                f.writelines("".join("O" if cell else "X" for cell in row) + "\n"
+                          for row in self.game_board.board)
 
     def load_menu_button_was_clicked(self):
         load_menu = self.sender()
