@@ -38,7 +38,7 @@ class BoardWidget(QWidget):
 
         width = cols * (self.cell_size + self.gap) - self.gap
         height = rows * (self.cell_size + self.gap) - self.gap
-        return QSize(width, height)
+        return QSize(width + (self.cell_size * 4), height + (self.cell_size * 4))
 
     def paintEvent(self, event):
         painter = QPainter(self)
