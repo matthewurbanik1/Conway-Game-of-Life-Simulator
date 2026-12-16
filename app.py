@@ -91,6 +91,11 @@ class BoardWidget(QWidget):
         if row is not None:
             self._set_cell(row, col)
 
+    def update_board(self, window):
+        self.update()
+        self.updateGeometry()
+        window.setMinimumSize(self.sizeHint())
+
 class SaveDialog(QDialog):
     def __init__(self):
         super().__init__()
@@ -115,7 +120,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Game of Life")
-        self.setMinimumSize(500,400)
+        self.setMinimumSize(600,400)
         self.setMouseTracking(True)
 
         self.boards_dir = Path(__file__).resolve().parent / "boards"
@@ -243,9 +248,7 @@ class MainWindow(QMainWindow):
 
     def empty_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
-        self.board_widget.updateGeometry()
-        self.board_widget.update()
-        self.setMinimumSize(self.board_widget.sizeHint())
+        self.board_widget.update_board(self)
 
     def random_button_was_clicked(self):
         if self.timer.isActive():
@@ -253,9 +256,7 @@ class MainWindow(QMainWindow):
 
         self.game_board.reset(self.height_box.value(), self.width_box.value())
         self.game_board.random_board()
-        self.board_widget.updateGeometry()
-        self.board_widget.update()
-        self.setMinimumSize(self.board_widget.sizeHint())
+        self.board_widget.update_board(self)
 
     def step_button_was_clicked(self): 
         self.game_board.next_board_state()
@@ -385,9 +386,9 @@ class MainWindow(QMainWindow):
             self.restore_previous_state(prev_board, prev_height, prev_weight)
 
         self.run_button_was_toggled(False)
-        self.board_widget.updateGeometry()
-        self.board_widget.update()
-        self.setMinimumSize(self.board_widget.sizeHint())
+        self.board_widget.update_board(self)
+        # self.setMinimumHeight(self.board_widget.sizeHint().height())
+        # self.setMaximumWidth(max(self.board_widget.sizeHint().width(), 600))
 
         updated_births = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
         self.birth_display.setText(updated_births)
