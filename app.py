@@ -289,8 +289,8 @@ class MainWindow(QMainWindow):
 
                 f.write(f"B{"".join([str(num) for num in self.game_board.birth_nums])}/S{"".join([str(num) for num in self.game_board.survive_nums])}\n")
 
-                f.writelines("".join("O" if cell else "X" for cell in row) + "\n"
-                          for row in self.game_board.board)
+                f.writelines("\n".join("".join("O" if cell else "X" for cell in row)
+                          for row in self.game_board.board))
 
     def load_menu_button_was_clicked(self):
         load_menu = self.sender()
@@ -338,7 +338,7 @@ class MainWindow(QMainWindow):
                     self.game_board.survive_nums.add(int(char))
 
                 saved_board = content[2:]
-                for i in range(len(saved_board)-1):
+                for i in range(len(saved_board)):
                     for j in range(len(saved_board[0])-1):
                         if saved_board[i][j] not in ("X", "O"):
                             raise ValueError(f"Unexpected character at row {i} and column {j} in saved board")
