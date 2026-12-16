@@ -108,6 +108,8 @@ class SaveDialog(QDialog):
     def board_name_was_entered(self):
         self.accept()
 
+class InvalidBoardException(Exception):
+    pass
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -339,18 +341,27 @@ class MainWindow(QMainWindow):
 
                 saved_board = content[2:]
                 if len(saved_board) > height:
-                    raise IndexError(f"More rows ({len(saved_board)}) than expected ({height})")
+                    raise InvalidBoardException(f"More rows ({len(saved_board)}) than expected ({height})")
                 
                 for i in range(len(saved_board)):
                     if len(saved_board[i]) - 1 > width:
-                        raise IndexError(f"Row {i} longer than expected")
+                        raise InvalidBoardException(f"Row {i} longer than expected")
                     
                     for j in range(len(saved_board[0])-1):
                         if saved_board[i][j] not in ("X", "O"):
-                            raise ValueError(f"Unexpected character at row {i} and column {j}")
+                            raise InvalidBoardException(f"Unexpected character at row {i} and column {j}")
                         
                         self.game_board.board[i][j] = True if saved_board[i][j] == "O" else False
 
+        except ValueError as e:
+            QMessageBox.critical(
+                self,
+                "Error",
+                f"The selected file could not be read: Invalid dimensions and/or rules format",
+                buttons = QMessageBox.StandardButton.Ok
+            )
+            self.restore_previous_state(prev_board, prev_height, prev_weight)   
+                    
         except Exception as e:
             QMessageBox.critical(
                 self,
