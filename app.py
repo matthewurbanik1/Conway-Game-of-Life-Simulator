@@ -339,7 +339,7 @@ class MainWindow(QMainWindow):
 
                 saved_board = content[2:]
                 if len(saved_board) > height:
-                    raise IndexError("More rows than expected")
+                    raise IndexError(f"More rows ({len(saved_board)}) than expected ({height})")
                 
                 for i in range(len(saved_board)):
                     if len(saved_board[i]) - 1 > width:
