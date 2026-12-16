@@ -362,7 +362,8 @@ class MainWindow(QMainWindow):
                 f"The selected file could not be read: Empty file",
                 buttons = QMessageBox.StandardButton.Ok
             )
-            self.restore_previous_state(prev_board, prev_height, prev_weight)              
+            self.restore_previous_state(prev_board, prev_height, prev_weight)     
+                     
         except ValueError as e:
             QMessageBox.critical(
                 self,
