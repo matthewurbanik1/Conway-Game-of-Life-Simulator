@@ -2,7 +2,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 from board import Board
-from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
+from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize, QPoint
 from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
     QApplication,
@@ -38,17 +38,19 @@ class BoardWidget(QWidget):
 
         width = cols * (self.cell_size + self.gap) - self.gap
         height = rows * (self.cell_size + self.gap) - self.gap
-        return QSize(width, height)
+        return QSize(width + (self.cell_size * 4), height + (self.cell_size * 4))
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setPen(Qt.PenStyle.NoPen)
 
+        self.offset = self.cell_size * 2
+
         for r, row in enumerate(self.game_board.board):
             for c, cell in enumerate(row):
                 painter.setBrush(QColor("#dddddd") if cell else QColor("#4E4E4E"))
-                x = c * (self.cell_size + self.gap)
-                y = r * (self.cell_size + self.gap)
+                x = (c * (self.cell_size + self.gap)) + self.offset
+                y = (r * (self.cell_size + self.gap)) + self.offset
                 painter.drawRect(x, y, self.cell_size, self.cell_size)
 
     def _set_cell(self, row, col):
@@ -77,7 +79,8 @@ class BoardWidget(QWidget):
             return
 
         pos = event.position().toPoint()
-        row, col = self._cell_at(pos)
+        adjusted_pos = QPoint(pos.x() - self.offset, pos.y() - self.offset)
+        row, col = self._cell_at(adjusted_pos)
         if row is not None:
             self._draw_value = not self.game_board.board[row][col]
             self._set_cell(row, col)
@@ -87,9 +90,16 @@ class BoardWidget(QWidget):
             return
         
         pos = event.position().toPoint()
-        row, col = self._cell_at(pos)
+        adjusted_pos = QPoint(pos.x() - self.offset, pos.y() - self.offset)
+        row, col = self._cell_at(adjusted_pos)
         if row is not None:
             self._set_cell(row, col)
+
+    def update_board(self, window):
+        self.update()
+        self.updateGeometry()
+        window.setMinimumHeight(self.sizeHint().height() + (self.cell_size * 4))
+        window.setMinimumWidth(max(self.sizeHint().width() + (self.cell_size * 4), 600))
 
 class SaveDialog(QDialog):
     def __init__(self):
@@ -115,7 +125,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Game of Life")
-        self.setMinimumSize(500,400)
+        self.setMinimumSize(600,400)
         self.setMouseTracking(True)
 
         self.boards_dir = Path(__file__).resolve().parent / "boards"
@@ -243,8 +253,7 @@ class MainWindow(QMainWindow):
 
     def empty_button_was_clicked(self):
         self.game_board.reset(self.height_box.value(), self.width_box.value())
-        self.board_widget.updateGeometry()
-        self.board_widget.update()
+        self.board_widget.update_board(self)
 
     def random_button_was_clicked(self):
         if self.timer.isActive():
@@ -252,8 +261,7 @@ class MainWindow(QMainWindow):
 
         self.game_board.reset(self.height_box.value(), self.width_box.value())
         self.game_board.random_board()
-        self.board_widget.updateGeometry()
-        self.board_widget.update()
+        self.board_widget.update_board(self)
 
     def step_button_was_clicked(self): 
         self.game_board.next_board_state()
@@ -363,7 +371,7 @@ class MainWindow(QMainWindow):
                 buttons = QMessageBox.StandardButton.Ok
             )
             self.restore_previous_state(prev_board, prev_height, prev_weight)     
-                     
+
         except ValueError as e:
             QMessageBox.critical(
                 self,
@@ -383,8 +391,7 @@ class MainWindow(QMainWindow):
             self.restore_previous_state(prev_board, prev_height, prev_weight)
 
         self.run_button_was_toggled(False)
-        self.board_widget.updateGeometry()
-        self.board_widget.update()
+        self.board_widget.update_board(self)
 
         updated_births = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
         self.birth_display.setText(updated_births)
