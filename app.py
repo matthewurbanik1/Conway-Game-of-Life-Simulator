@@ -98,8 +98,8 @@ class BoardWidget(QWidget):
     def update_board(self, window):
         self.update()
         self.updateGeometry()
-        window.setMinimumHeight(window.board_widget.sizeHint().height())
-        window.setMinimumWidth(max(window.board_widget.sizeHint().width(), 600))
+        window.setMinimumHeight(self.sizeHint().height() + (self.cell_size * 4))
+        window.setMinimumWidth(max(self.sizeHint().width() + (self.cell_size * 4), 600))
 
 class SaveDialog(QDialog):
     def __init__(self):
