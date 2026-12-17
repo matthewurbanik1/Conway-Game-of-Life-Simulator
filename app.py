@@ -94,7 +94,8 @@ class BoardWidget(QWidget):
     def update_board(self, window):
         self.update()
         self.updateGeometry()
-        window.setMinimumSize(self.sizeHint())
+        window.setMinimumHeight(window.board_widget.sizeHint().height())
+        window.setMinimumWidth(max(window.board_widget.sizeHint().width(), 600))
 
 class SaveDialog(QDialog):
     def __init__(self):
@@ -387,8 +388,6 @@ class MainWindow(QMainWindow):
 
         self.run_button_was_toggled(False)
         self.board_widget.update_board(self)
-        # self.setMinimumHeight(self.board_widget.sizeHint().height())
-        # self.setMaximumWidth(max(self.board_widget.sizeHint().width(), 600))
 
         updated_births = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
         self.birth_display.setText(updated_births)
