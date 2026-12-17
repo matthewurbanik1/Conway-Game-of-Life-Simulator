@@ -118,6 +118,65 @@ class SaveDialog(QDialog):
     def board_name_was_entered(self):
         self.accept()
 
+class RulesDialog(QDialog):
+    def __init__(self, game_board):
+        super().__init__()
+        self.setWindowTitle("Rules")
+        self.game_board = game_board
+
+        rules_settings_layout = QVBoxLayout()
+
+        """Rules display layout"""
+        nums_display_layout = QHBoxLayout()
+        birth_nums = "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
+        survive_nums = "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
+        self.birth_display = QLabel("Birth numbers: " + birth_nums)
+        self.survive_display = QLabel("Survival numbers: " + survive_nums)
+        nums_display_layout.addWidget(self.birth_display)
+        nums_display_layout.addWidget(self.survive_display)
+        rules_settings_layout.addLayout(nums_display_layout)
+
+        explanation_widget = QLabel("Enter a series of number seperated by commas (e.g. 2,3)")
+        rules_settings_layout.addWidget(
+            explanation_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
+            )
+
+        """Rules edit boxes"""
+        rules_edit_layout = QHBoxLayout()
+        self.edit_birth_box = QLineEdit()
+        self.edit_survive_box = QLineEdit()
+
+        pattern = QRegularExpression(r"(?:[0-8](?:\s*,\s*[0-8])*)?")
+        validator = QRegularExpressionValidator(pattern, self)
+
+        self.edit_birth_box.setInputMask("")
+        self.edit_birth_box.setValidator(validator)
+
+        self.edit_survive_box.setInputMask("")
+        self.edit_survive_box.setValidator(validator)
+
+        rules_edit_layout.addWidget(self.edit_birth_box)
+        rules_edit_layout.addWidget(self.edit_survive_box)
+        rules_settings_layout.addLayout(rules_edit_layout)
+
+        self.setLayout(rules_settings_layout)
+
+        self.edit_birth_box.returnPressed.connect(self.birth_numbers_were_updated)
+        self.edit_survive_box.returnPressed.connect(self.survive_numbers_were_updated)
+
+    def parse_counts(self, text):
+        return {int(value.strip()) for value in text.split(",") if value.strip()}
+
+    def birth_numbers_were_updated(self):
+        self.game_board.birth_nums = self.parse_counts(self.edit_birth_box.text())
+        updated_text = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
+        self.birth_display.setText(updated_text)
+
+    def survive_numbers_were_updated(self):
+        self.game_board.survive_nums = self.parse_counts(self.edit_survive_box.text())
+        updated_text = "Survival numbers: " + "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
+        self.survive_display.setText(updated_text)
+
 class InvalidBoardException(Exception):
     pass
 
@@ -179,48 +238,7 @@ class MainWindow(QMainWindow):
         self.board_settings_widget = QWidget()
         self.board_settings_widget.setLayout(board_settings_layout)
 
-        rules_settings_layout = QVBoxLayout()
-
-        """Rules display layout"""
-        nums_display_layout = QHBoxLayout()
-        birth_nums = "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
-        survive_nums = "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
-        self.birth_display = QLabel("Birth numbers: " + birth_nums)
-        self.survive_display = QLabel("Survival numbers: " + survive_nums)
-        nums_display_layout.addWidget(self.birth_display)
-        nums_display_layout.addWidget(self.survive_display)
-        rules_settings_layout.addLayout(nums_display_layout)
-
-        explanation_widget = QLabel("Enter a series of number seperated by commas (e.g. 2,3)")
-        rules_settings_layout.addWidget(
-            explanation_widget, alignment=Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter
-            )
-
-        """Rules edit boxes"""
-        rules_edit_layout = QHBoxLayout()
-        self.edit_birth_box = QLineEdit()
-        self.edit_survive_box = QLineEdit()
-
-        pattern = QRegularExpression(r"(?:[0-8](?:\s*,\s*[0-8])*)?")
-        validator = QRegularExpressionValidator(pattern, self)
-
-        self.edit_birth_box.setInputMask("")
-        self.edit_birth_box.setValidator(validator)
-
-        self.edit_survive_box.setInputMask("")
-        self.edit_survive_box.setValidator(validator)
-
-        rules_edit_layout.addWidget(self.edit_birth_box)
-        rules_edit_layout.addWidget(self.edit_survive_box)
-        rules_settings_layout.addLayout(rules_edit_layout)
-        
-        self.rules_settings_widget = QWidget()
-        self.rules_settings_widget.setLayout(rules_settings_layout)
-
-        self.stacked_widget = QStackedWidget()
-        self.stacked_widget.addWidget(self.board_settings_widget)
-        self.stacked_widget.addWidget(self.rules_settings_widget)
-        self.setCentralWidget(self.stacked_widget)
+        self.setCentralWidget(self.board_settings_widget)
 
         """Toolbar"""
         menu = self.menuBar()
@@ -241,8 +259,6 @@ class MainWindow(QMainWindow):
         random_button.clicked.connect(self.random_button_was_clicked)
         step_button.clicked.connect(self.step_button_was_clicked)
         self.run_button.clicked.connect(self.run_button_was_toggled)
-        self.edit_birth_box.returnPressed.connect(self.birth_numbers_were_updated)
-        self.edit_survive_box.returnPressed.connect(self.survive_numbers_were_updated)
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.advance_board)
@@ -278,9 +294,6 @@ class MainWindow(QMainWindow):
             return
 
         self.step_button_was_clicked()
-
-    def board_settings_button_was_clicked(self):
-        self.stacked_widget.setCurrentWidget(self.board_settings_widget)
 
     def save_menu_button_was_clicked(self):
         dlg = SaveDialog()
@@ -389,27 +402,11 @@ class MainWindow(QMainWindow):
         self.run_button_was_toggled(False)
         self.board_widget.update_board(self)
 
-        updated_births = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
-        self.birth_display.setText(updated_births)
-
-        updated_survivals = "Survival numbers: " + "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
-        self.survive_display.setText(updated_survivals)
-
     def rules_settings_button_was_clicked(self):
-        self.stacked_widget.setCurrentWidget(self.rules_settings_widget)
+        dlg = RulesDialog(self.game_board)
 
-    def parse_counts(self, text):
-        return {int(value.strip()) for value in text.split(",") if value.strip()}
+        resp = dlg.exec()
 
-    def birth_numbers_were_updated(self):
-        self.game_board.birth_nums = self.parse_counts(self.edit_birth_box.text())
-        updated_text = "Birth numbers: " + "".join([str(x) + ", " for x in self.game_board.birth_nums])[:-2]
-        self.birth_display.setText(updated_text)
-
-    def survive_numbers_were_updated(self):
-        self.game_board.survive_nums = self.parse_counts(self.edit_survive_box.text())
-        updated_text = "Survival numbers: " + "".join([str(x) + ", " for x in self.game_board.survive_nums])[:-2]
-        self.survive_display.setText(updated_text)
 
 app = QApplication(sys.argv)
 window = MainWindow()
