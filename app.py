@@ -147,7 +147,7 @@ class RulesDialog(QDialog):
         self.edit_birth_box = QLineEdit()
         self.edit_survive_box = QLineEdit()
 
-        pattern = QRegularExpression(r"(?:[0-8](?:\s*,\s*[0-8])*)?")
+        pattern = QRegularExpression(r"(?:[1-8](?:\s*,\s*[1-8])*)?")
         validator = QRegularExpressionValidator(pattern, self)
 
         self.edit_birth_box.setInputMask("")
