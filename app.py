@@ -122,6 +122,7 @@ class RulesDialog(QDialog):
     def __init__(self, game_board):
         super().__init__()
         self.setWindowTitle("Rules")
+        self.setFixedSize(350,100)
         self.game_board = game_board
 
         rules_settings_layout = QVBoxLayout()
