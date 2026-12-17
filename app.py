@@ -2,7 +2,7 @@ import sys
 from copy import deepcopy
 from pathlib import Path
 from board import Board
-from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize
+from PyQt6.QtCore import QRegularExpression, Qt, QTimer, QSize, QPoint
 from PyQt6.QtGui import QAction, QColor, QPainter, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
     QApplication,
@@ -44,11 +44,13 @@ class BoardWidget(QWidget):
         painter = QPainter(self)
         painter.setPen(Qt.PenStyle.NoPen)
 
+        self.offset = self.cell_size * 2
+
         for r, row in enumerate(self.game_board.board):
             for c, cell in enumerate(row):
                 painter.setBrush(QColor("#dddddd") if cell else QColor("#4E4E4E"))
-                x = c * (self.cell_size + self.gap)
-                y = r * (self.cell_size + self.gap)
+                x = (c * (self.cell_size + self.gap)) + self.offset
+                y = (r * (self.cell_size + self.gap)) + self.offset
                 painter.drawRect(x, y, self.cell_size, self.cell_size)
 
     def _set_cell(self, row, col):
@@ -77,7 +79,8 @@ class BoardWidget(QWidget):
             return
 
         pos = event.position().toPoint()
-        row, col = self._cell_at(pos)
+        adjusted_pos = QPoint(pos.x() - self.offset, pos.y() - self.offset)
+        row, col = self._cell_at(adjusted_pos)
         if row is not None:
             self._draw_value = not self.game_board.board[row][col]
             self._set_cell(row, col)
@@ -87,7 +90,8 @@ class BoardWidget(QWidget):
             return
         
         pos = event.position().toPoint()
-        row, col = self._cell_at(pos)
+        adjusted_pos = QPoint(pos.x() - self.offset, pos.y() - self.offset)
+        row, col = self._cell_at(adjusted_pos)
         if row is not None:
             self._set_cell(row, col)
 
