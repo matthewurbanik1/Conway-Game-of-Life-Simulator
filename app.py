@@ -225,10 +225,6 @@ class MainWindow(QMainWindow):
         """Toolbar"""
         menu = self.menuBar()
 
-        board_settings_button = QAction("Board", self)
-        board_settings_button.triggered.connect(self.board_settings_button_was_clicked)
-        menu.addAction(board_settings_button)
-
         save_button = QAction("Save", self)
         save_button.triggered.connect(self.save_menu_button_was_clicked)
         menu.addAction(save_button)
