@@ -405,7 +405,7 @@ class MainWindow(QMainWindow):
     def rules_settings_button_was_clicked(self):
         dlg = RulesDialog(self.game_board)
 
-        resp = dlg.exec()
+        dlg.exec()
 
 
 app = QApplication(sys.argv)
